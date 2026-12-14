@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Convert source code snippets into whitespace-tolerant regular expressions for GitHub Code Search.">
+  <title>GitHub Code Search Regex Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-mark" aria-hidden="true">{ }</div>
+      <div>
+        <p class="eyebrow">SOURCE CODE TOOL</p>
+        <h1>GitHub Regex Generator</h1>
+        <p class="subtitle">Turn code snippets into precise, whitespace-tolerant GitHub Code Search patterns.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel editor-panel" aria-labelledby="source-heading">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">01 / INPUT</p>
+            <h2 id="source-heading">Source code</h2>
+          </div>
+          <button class="button button-quiet" id="load-example" type="button">Load example</button>
+        </div>
+        <label class="sr-only" for="source-code">Paste source code</label>
+        <textarea id="source-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste a C++, C, or other source-code snippet here…">if ( pDriver && iDriverInitialHealth != pDriver->GetHealth() )</textarea>
+        <div class="editor-footer">
+          <span id="token-count" class="muted">18 tokens</span>
+          <button class="text-button" id="clear-code" type="button">Clear input</button>
+        </div>
+      </section>
+
+      <section class="panel options-panel" aria-labelledby="options-heading">
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="step-label">02 / OPTIONS</p>
+            <h2 id="options-heading">Matching behavior</h2>
+          </div>
+          <span class="chip">GitHub Code Search</span>
+        </div>
+
+        <div class="option-grid">
+          <label class="toggle-row" for="case-sensitive">
+            <span>
+              <strong>Case-sensitive</strong>
+              <small>Distinguish <code>GetHealth</code> from <code>gethealth</code>.</small>
+            </span>
+            <input id="case-sensitive" type="checkbox" checked>
+            <span class="toggle" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row" for="flex-whitespace">
+            <span>
+              <strong>Allow whitespace differences</strong>
+              <small>Ignore spacing, tabs, and line breaks where token boundaries permit.</small>
+            </span>
+            <input id="flex-whitespace" type="checkbox" checked>
+            <span class="toggle" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="help-note"><strong>Token-aware:</strong> when removing whitespace would accidentally merge two C/C++ tokens (for example, <code>+</code> and <code>+</code> into <code>++</code>), the generator requires at least one whitespace character between them.</p>
+      </section>
+
+      <section class="panel output-panel" aria-labelledby="output-heading">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">03 / OUTPUT</p>
+            <h2 id="output-heading">Generated regular expression</h2>
+          </div>
+          <span id="output-status" class="status status-ready">Ready</span>
+        </div>
+        <div class="output-wrap">
+          <pre id="regex-output" aria-live="polite" tabindex="0"></pre>
+        </div>
+        <div class="output-actions">
+          <button class="button button-primary" id="copy-regex" type="button">
+            <span aria-hidden="true">▣</span> Copy regex
+          </button>
+          <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-heading compact-heading filters-heading">
+          <div>
+            <p class="step-label">OPTIONAL / FILTERS</p>
+            <h2>Target your search</h2>
+          </div>
+        </div>
+        <div class="filter-grid">
+          <div class="field">
+            <label for="repository">Repository</label>
+            <input id="repository" type="text" placeholder="owner/repository" spellcheck="false">
+            <small>Example: ValveSoftware/source-sdk-2013</small>
+          </div>
+          <div class="field">
+            <label for="language">Language</label>
+            <select id="language">
+              <option value="">Any language</option>
+              <option value="cpp" selected>C++</option>
+              <option value="c">C</option>
+              <option value="csharp">C#</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="lua">Lua</option>
+            </select>
+            <small>GitHub language qualifier</small>
+          </div>
+          <div class="field field-wide">
+            <label for="path-filter">File path contains</label>
+            <input id="path-filter" type="text" placeholder="e.g. src/game/server" spellcheck="false">
+            <small>Optional <code>path:</code> qualifier. Use a simple path fragment.</small>
+          </div>
+        </div>
+        <div class="search-actions">
+          <button class="button button-primary button-search" id="search-github" type="button">
+            Search GitHub <span aria-hidden="true">↗</span>
+          </button>
+          <button class="button button-secondary" id="copy-query" type="button">Copy full search query</button>
+        </div>
+        <p class="query-preview-label">Search query preview</p>
+        <code id="query-preview" class="query-preview"></code>
+      </section>
+
+      <section class="notice-panel" aria-label="Important note">
+        <div class="notice-icon" aria-hidden="true">i</div>
+        <div>
+          <h2>What this tool guarantees — and what it doesn't</h2>
+          <p>The expression matches the same sequence of source-code tokens, with the selected whitespace and case rules. It is a text search, not a C++ parser: it does not understand program meaning, and a match may occur in comments or string literals. A match also cannot prove where code originated.</p>
+          <p>GitHub Code Search has its own supported regular-expression syntax. This tool generates patterns for that syntax and avoids look-around assertions.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Runs entirely in your browser. No code is uploaded to this site.</span>
+      <a href="https://docs.github.com/en/search-github/github-code-search/understanding-github-code-search-syntax" target="_blank" rel="noopener noreferrer">GitHub Code Search documentation ↗</a>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
