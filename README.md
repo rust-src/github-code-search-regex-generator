@@ -36,3 +36,9 @@ Open `index.html` in a modern browser. No build step, package manager, server, o
 
 - [Understanding GitHub Code Search syntax](https://docs.github.com/en/search-github/github-code-search/understanding-github-code-search-syntax)
 - [RE2 syntax reference](https://github.com/google/re2/wiki/Syntax)
+
+## Credits and attribution
+
+This project was created collaboratively with assistance from **OpenAI ChatGPT (GPT-6)**. ChatGPT helped with the project design, implementation, documentation, and validation. The repository owner provided the requirements, reviewed the result, and is responsible for maintaining and publishing the project.
+
+This is an independent community project. It is not affiliated with, sponsored by, or endorsed by OpenAI or GitHub.
