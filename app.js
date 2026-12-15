@@ -220,6 +220,7 @@
     const parts = [regex];
     const repo = document.getElementById("repository").value.trim();
     const language = document.getElementById("language").value;
+    const extensionInput = document.getElementById("file-extension").value.trim();
     const path = document.getElementById("path-filter").value.trim();
 
     if (repo) {
@@ -229,6 +230,15 @@
       parts.push(`repo:${repo}`);
     }
     if (language) parts.push(`language:${language}`);
+    if (extensionInput) {
+      // GitHub Code Search documents path globs for extension filtering (for example, path:*.txt).
+      // Accept either "cpp" or ".cpp" and support compound extensions such as "html.erb".
+      const extension = extensionInput.replace(/^\./, "");
+      if (!/^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*$/.test(extension)) {
+        throw new Error("File extension must contain only letters, numbers, underscores, hyphens, plus signs, or dots (for example, cpp or html.erb).");
+      }
+      parts.push(`path:*.${extension}`);
+    }
     if (path) {
       // A quoted path fragment avoids query parsing problems with spaces and punctuation.
       const quotedPath = path.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -304,7 +314,7 @@
   sourceEl.addEventListener("input", update);
   caseEl.addEventListener("change", update);
   whitespaceEl.addEventListener("change", update);
-  ["repository", "language", "path-filter"].forEach((id) => {
+  ["repository", "language", "file-extension", "path-filter"].forEach((id) => {
     document.getElementById(id).addEventListener("input", update);
     document.getElementById(id).addEventListener("change", update);
   });

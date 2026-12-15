@@ -5,10 +5,11 @@ A static, dependency-free browser tool that converts source-code snippets into r
 ## Features
 
 - Whitespace-tolerant matching, including tabs and line breaks.
-- Case-sensitive matching by default, using GitHub's `(?-i)` inline flag.
+- Case-insensitive matching by default; optional case-sensitive matching using GitHub's `(?-i)` inline flag.
 - C/C++-aware tokenization for identifiers, numbers, strings, comments, and operators.
 - Prevents whitespace removal from accidentally merging adjacent tokens (for example, `+ +` into `++`).
-- Optional GitHub search qualifiers for repository, language, and file path.
+- Optional GitHub search qualifiers for repository, language, file extension, and file path.
+- File-extension filtering uses GitHub's documented `path:` glob syntax (for example, `path:*.cpp`) and accepts extensions with or without a leading dot.
 - Copy the regex or the complete search query, or open the query directly on GitHub.
 - All processing runs locally in the browser. The code you paste is not sent to this site.
 
@@ -30,6 +31,7 @@ Open `index.html` in a modern browser. No build step, package manager, server, o
 - The generator matches source text, not language semantics or syntax trees. Matches can occur in comments or string literals, and a match does not prove code provenance.
 - The lexer is intentionally lightweight. It handles common C/C++ tokens and literals, but is not a full compiler lexer or parser. For unusual language extensions or raw-literal edge cases, inspect the generated expression before relying on it.
 - GitHub Code Search supports RE2-style regular expressions and does not support look-around assertions. The generator does not use look-around.
+- File extensions are filtered with the documented `path:` glob qualifier (for example, `path:*.txt`), which is distinct from GitHub's language filter. The optional language and extension filters can be combined.
 - GitHub may require you to be signed in to search code, and search results are subject to GitHub's indexing and access limitations.
 
 ## Official documentation
